@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
 import { ArrowRight, LoaderCircle, LockKeyhole, Mail, Wallet } from 'lucide-react'
 import type { Session } from '@supabase/supabase-js'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
@@ -44,7 +45,7 @@ export default function App() {
       if (!active) return
       if (queryError) setError(queryError.message)
       const related = data?.workspaces as unknown as { id: string; name: string } | null
-      setWorkspace(related ? { ...related, role: data.role } : null)
+      setWorkspace(related ? { ...related, role: data?.role ?? 'member' } : null)
       setLoading(false)
     }
     void loadWorkspace()
