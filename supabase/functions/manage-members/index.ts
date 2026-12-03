@@ -14,14 +14,13 @@ const corsHeadersFor = (origin: string | null) => ({
   "Vary": "Origin",
 })
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
-  })
-
 Deno.serve(async (req) => {
   const corsHeaders = corsHeadersFor(req.headers.get("Origin"))
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    })
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders })
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405)
 
