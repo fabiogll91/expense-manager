@@ -1,10 +1,18 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": Deno.env.get("APP_URL") ?? "*",
+const appUrl = Deno.env.get("APP_URL")
+const allowedOrigin = (origin: string | null) => {
+  if (!origin) return appUrl ?? "null"
+  if (appUrl && origin === new URL(appUrl).origin) return origin
+  if (/^http:\/\/localhost(:\d+)?$/.test(origin)) return origin
+  return "null"
+}
+const corsHeadersFor = (origin: string | null) => ({
+  "Access-Control-Allow-Origin": allowedOrigin(origin),
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-}
+  "Vary": "Origin",
+})
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -13,6 +21,7 @@ const json = (body: unknown, status = 200) =>
   })
 
 Deno.serve(async (req) => {
+  const corsHeaders = corsHeadersFor(req.headers.get("Origin"))
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders })
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405)
 
